@@ -1,4 +1,9 @@
-{% extends "base.html" %} {% set title = project.title %} {% block content %}
+{% extends "base.html" %}
+{% from "_macros.html" import tag_list %}
+{% set title = project.title %}  {# shown in the browser tab #}
+{% block content %}
+
+<!-- One project: back link, hero image, title, date, tags, then the Markdown body -->
 
 <a
   href="/projects/"
@@ -19,9 +24,7 @@
   <h1 class="text-2xl font-semibold text-heading mb-2">{{ project.title }}</h1>
   <div class="flex items-center gap-3 flex-wrap">
     <span class="text-textMuted text-sm">{{ project.date }}</span>
-    {% for tag in project.tags %}
-    <span class="tag">{{ tag }}</span>
-    {% endfor %}
+    {{ tag_list(project.tags) }}
   </div>
 </div>
 

@@ -1,4 +1,8 @@
-{% extends "base.html" %} {% block content %}
+{% extends "base.html" %}
+{% from "_macros.html" import tag_list %}
+{% block content %}
+
+<!-- List of every project, newest first -->
 
 <h2 class="text-2xl font-semibold text-heading mb-1">Projects</h2>
 <p class="text-textMuted text-sm mb-8">Things I've built.</p>
@@ -36,9 +40,7 @@
 
     {% if p.tags %}
     <div class="flex flex-wrap gap-2 mt-3">
-      {% for tag in p.tags %}
-      <span class="tag">{{ tag }}</span>
-      {% endfor %}
+      {{ tag_list(p.tags) }}
     </div>
     {% endif %}
   </a>
@@ -46,6 +48,7 @@
 </div>
 {% else %}
 <p class="text-textMuted">
-  No projects yet, coming soon :)</code>.
+  No projects yet, coming soon :)
 </p>
-{% endif %} {% endblock %}
+{% endif %}
+{% endblock %}

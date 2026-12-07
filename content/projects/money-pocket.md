@@ -15,7 +15,7 @@ _The main list, the spending chart, and the "Add transaction" sheet. Screenshots
 
 Money Pocket is a simple personal spending tracker. You log what you spend (and the money that comes in), and it shows your balance, a list of transactions grouped by day, and a breakdown of where your money went.
 
-I built it because I wanted something quick enough to log a purchase right after paying, without the clutter of most budgeting apps. As a student moving between Singapore and Thailand, I also needed it to handle more than one currency at a time, which a lot of simple trackers don't.
+I built it because I wanted something quick enough to log a purchase right after paying, without the clutter of most budgeting apps. As a student moving between Singapore and Thailand, I also needed it to handle more than one currency at a time.
 
 See the full source code [here](https://github.com/parinwarishui/money-pocket).
 
@@ -31,15 +31,15 @@ See the full source code [here](https://github.com/parinwarishui/money-pocket).
 
 ## Architecture
 
-| Component        | Technology                    | Purpose                                                        |
-| ---------------- | ----------------------------- | -------------------------------------------------------------- |
-| Frontend         | React 19, Vite                | Single-page app, components for the list, forms, charts, settings |
-| Sign-in          | Firebase Authentication       | Google sign-in                                                 |
-| Data storage     | Cloud Firestore               | Each user's transactions, categories and settings              |
-| Offline support  | Firestore local cache, service worker | Works without a connection and syncs later              |
-| Backup           | SheetJS (xlsx)                | Export to and import from Excel                                |
-| Testing          | Vitest, Testing Library       | Unit tests for sorting, grouping, import/merge and reset       |
-| Hosting          | Netlify                       | Builds and serves the site                                     |
+| Component       | Technology                            | Purpose                                                           |
+| --------------- | ------------------------------------- | ----------------------------------------------------------------- |
+| Frontend        | React 19, Vite                        | Single-page app, components for the list, forms, charts, settings |
+| Sign-in         | Firebase Authentication               | Google sign-in                                                    |
+| Data storage    | Cloud Firestore                       | Each user's transactions, categories and settings                 |
+| Offline support | Firestore local cache, service worker | Works without a connection and syncs later                        |
+| Backup          | SheetJS (xlsx)                        | Export to and import from Excel                                   |
+| Testing         | Vitest, Testing Library               | Unit tests for sorting, grouping, import/merge and reset          |
+| Hosting         | Netlify                               | Builds and serves the site                                        |
 
 ## From localStorage to Firebase
 

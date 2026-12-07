@@ -25,23 +25,23 @@ See the full source code [here](https://github.com/parinwarishui/apple-visualize
 
 ## Architecture
 
-| Component     | Technology                                    | Purpose                                                          |
-| ------------- | --------------------------------------------- | ---------------------------------------------------------------- |
-| UI            | SwiftUI, AppKit                               | Main window with the visualizer, floating controls, menu bar control |
-| Audio capture | Core Audio process taps (macOS 14.2+)         | Captures only Music's audio, no virtual audio driver needed      |
-| Effects       | AVFoundation, Accelerate (vDSP), custom DSP   | Equalizer, filter and a convolution reverb                       |
-| Now playing   | Apple Events (NSAppleScript), iTunes Search API | Current song, cover art, playhead and player buttons           |
-| Real-time safety | C11 atomics (small C target)               | Shares state between the audio thread and the UI without locks   |
-| Testing       | Swift Testing                                 | Unit tests for colours, beat detection, loudness and the playhead |
+| Component        | Technology                                      | Purpose                                                              |
+| ---------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
+| UI               | SwiftUI, AppKit                                 | Main window with the visualizer, floating controls, menu bar control |
+| Audio capture    | Core Audio process taps (macOS 14.2+)           | Captures only Music's audio, no virtual audio driver needed          |
+| Effects          | AVFoundation, Accelerate (vDSP), custom DSP     | Equalizer, filter and a convolution reverb                           |
+| Now playing      | Apple Events (NSAppleScript), iTunes Search API | Current song, cover art, playhead and player buttons                 |
+| Real-time safety | C11 atomics (small C target)                    | Shares state between the audio thread and the UI without locks       |
+| Testing          | Swift Testing                                   | Unit tests for colours, beat detection, loudness and the playhead    |
 
 ![The Bokeh visualizer in pink, with the control panel open, playing Sukish by AKB48](/static/img/apple-visualized-music/bokeh.jpg)
 _The Bokeh style with the control panel open, playing "Sukish" by AKB48. The pink comes straight from the album cover._
 
-## Capturing Music's Audio
+## Capturing Apple Music's Audio
 
 Most apps that change your Mac's audio need you to install a virtual audio driver like BlackHole or Loopback and switch your output device to it. macOS 14.2 added **process taps**, which let an app capture the audio of one specific app directly.
 
-AVM taps only Music, mutes Music's own output while it's running, and plays the processed audio to your real output device. The tap and the output share one private "aggregate device", so everything runs on one clock and one real-time callback, with no drift between them. It also follows changes like switching to AirPods, a Bluetooth sample-rate change, or the macOS audio service restarting, and it makes sure Music is never left muted if something goes wrong.
+AVM taps only Apple Music, mutes Apple Music's own output while it's running, and plays the processed audio to your real output device. The tap and the output share one private "aggregate device", so everything runs on one clock and one real-time callback, with no drift between them. It also follows changes like switching to AirPods, a Bluetooth sample-rate change, or the macOS audio service restarting, and it makes sure Music is never left muted if something goes wrong.
 
 ## The Visualizer
 

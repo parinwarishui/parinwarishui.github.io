@@ -36,13 +36,13 @@ _The home screen: a tilted 3D sea chart with every level, and a panel showing th
 
 ## Architecture
 
-| Component       | Technology            | Purpose                                                         |
-| --------------- | --------------------- | --------------------------------------------------------------- |
-| Rendering       | Three.js (WebGL)      | Low-poly 3D fish, scenery, lighting and particle effects        |
-| Game logic      | TypeScript            | Main loop, player, fish AI, spawning, collisions, camera        |
-| Level format    | Zod                   | Validates every level file and checks the food-chain rules      |
-| UI              | Plain DOM + CSS       | Home chart, HUD, menus and saved progress (localStorage)        |
-| Build & deploy  | Vite, GitHub Actions  | Dev server, static build, deploy to GitHub Pages                |
+| Component      | Technology           | Purpose                                                    |
+| -------------- | -------------------- | ---------------------------------------------------------- |
+| Rendering      | Three.js (WebGL)     | Low-poly 3D fish, scenery, lighting and particle effects   |
+| Game logic     | TypeScript           | Main loop, player, fish AI, spawning, collisions, camera   |
+| Level format   | Zod                  | Validates every level file and checks the food-chain rules |
+| UI             | Plain DOM + CSS      | Home chart, HUD, menus and saved progress (localStorage)   |
+| Build & deploy | Vite, GitHub Actions | Dev server, static build, deploy to GitHub Pages           |
 
 The gameplay itself is 2D: fish only move on x and y. The z axis is only used for depth in the visuals, which is what makes it "2.5D".
 
@@ -76,9 +76,9 @@ This was my first real project in a lot of these tools, so I learned a lot along
 
 ## How I Built It with Claude Code
 
-I built Munchy Oceans together with Claude Code, Anthropic's AI coding assistant, and I want to be upfront about that. I designed the game: the rules, the food chain, the maps, how each level should feel, and what was fun or not. Claude Code helped me turn those ideas into working code much faster than I could have alone, especially in Three.js, which I was new to.
+I built Munchy Oceans together with Claude Code, and I want to be upfront about that. I designed the game: the rules, the food chain, the maps, how each level should feel, and mechanic tweaks after playtesting. Claude Code helped me turn those ideas into working code much faster than I could have alone, especially in Three.js, which I was new to.
 
-In practice, I would describe a feature (for example "pufferfish should puff up only when a predator is in front of their face"), let Claude Code write a first version, then play it, find what felt wrong, and keep iterating until it felt right. A lot of my time went into playtesting and tuning: fish sizes, how fast predators should be, and whether a level was too hard. I also asked it to explain the code it wrote so I actually understood how things like the camera and collisions work, rather than just copying them.
+In practice, I would describe a feature in detail and let Claude Code write a first version, then play it, find what felt wrong, and keep iterating until it felt right. A lot of my time went into playtesting and tuning: fish sizes, how fast predators should be, and whether a level was too hard. I also asked it to explain the code it wrote so I actually understood how things like the camera and collisions work, rather than just copying them.
 
 It definitely wasn't perfect. Some first attempts were buggy or felt off, and some ideas took several rounds to get right. But working this way taught me how to break a big project into small, testable pieces, and how to read and question code instead of just accepting it.
 

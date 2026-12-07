@@ -3,13 +3,13 @@ title: "Apple Visualized Music"
 date: "2026-11-25"
 tags: [swift, swiftui, macos, core-audio, audio-dsp]
 summary: "A macOS app that turns the song playing in Apple Music into a full-window visualizer in the album cover's colours, and plays it through a live equalizer, filter and reverb, built with SwiftUI and Core Audio."
-image: "/static/img/apple-visualized-music/app-icon.png"
+image: "/static/img/apple-visualized-music/fullscreen-player.jpg"
 ---
 
-<!-- REVIEW before publishing: (1) screenshots from the running app still need to be added in place of the app icon below. (2) The "How I built it with Claude Code" section and the reason for building it are written from the repo, not your own notes. Please check them, then delete this comment. -->
+<!-- REVIEW before publishing: The "How I built it with Claude Code" section and the reason for building it are written from the repo, not your own notes. Please check them, then delete this comment. -->
 
-![Apple Visualized Music app icon](/static/img/apple-visualized-music/app-icon.png)
-_The Apple Visualized Music app icon._
+![Apple Visualized Music in full-screen player mode, playing Aoi Shiori by Galileo Galilei](/static/img/apple-visualized-music/fullscreen-player.jpg)
+_With the controls hidden, AVM becomes a full-screen player. Here it's playing "Aoi Shiori" by Galileo Galilei over the Bokeh style._
 
 ## Overview
 
@@ -34,6 +34,9 @@ See the full source code [here](https://github.com/parinwarishui/apple-visualize
 | Real-time safety | C11 atomics (small C target)               | Shares state between the audio thread and the UI without locks   |
 | Testing       | Swift Testing                                 | Unit tests for colours, beat detection, loudness and the playhead |
 
+![The Bokeh visualizer in pink, with the control panel open, playing Sukish by AKB48](/static/img/apple-visualized-music/bokeh.jpg)
+_The Bokeh style with the control panel open, playing "Sukish" by AKB48. The pink comes straight from the album cover._
+
 ## Capturing Music's Audio
 
 Most apps that change your Mac's audio need you to install a virtual audio driver like BlackHole or Loopback and switch your output device to it. macOS 14.2 added **process taps**, which let an app capture the audio of one specific app directly.
@@ -46,9 +49,15 @@ The visualizer picks the three most evident colours from the cover art and gives
 
 There are four styles: **Bokeh**, **Water drops**, **Rain** and **Fish**, plus **Focus** and **Speed** sliders. Colours cross-fade when the song changes.
 
+![The Water drops visualizer in teal, playing Ao wo Sukuu by Atarayo](/static/img/apple-visualized-music/water-drops.jpg)
+_The Water drops style, playing "Ao wo Sukuu" by Atarayo._
+
 ## The Reverb
 
 The reverb is a convolution reverb that I first built for an earlier project, Reverb Room, and then ported into AVM. Instead of using a canned algorithm or a hosted plugin, it generates each room's stereo impulse response itself (early reflections plus a decaying tail), with sliders for size, pre-delay and tone, and presets from Room to Cathedral as starting points. Loudness matching and a true-peak limiter keep the reverb from making the mix muddy or suddenly louder.
+
+![The effects panel with the filter, reverb and 10-band equalizer switched on](/static/img/apple-visualized-music/effects.jpg)
+_The effects panel: the filter, the reverb, and the 10-band equalizer on the Bass Booster preset._
 
 ## Tech Stack I Learned
 

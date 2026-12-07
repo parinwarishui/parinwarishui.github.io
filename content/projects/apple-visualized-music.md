@@ -6,8 +6,6 @@ summary: "A macOS app that turns the song playing in Apple Music into a full-win
 image: "/static/img/apple-visualized-music/fullscreen-player.jpg"
 ---
 
-<!-- REVIEW before publishing: The "How I built it with Claude Code" section and the reason for building it are written from the repo, not your own notes. Please check them, then delete this comment. -->
-
 ![Apple Visualized Music in full-screen player mode, playing Aoi Shiori by Galileo Galilei](/static/img/apple-visualized-music/fullscreen-player.jpg)
 _With the controls hidden, AVM becomes a full-screen player. Here it's playing "Aoi Shiori" by Galileo Galilei over the Bokeh style._
 

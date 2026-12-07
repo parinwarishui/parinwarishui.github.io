@@ -6,8 +6,6 @@ summary: "A small spending tracker web app that installs on my phone's home scre
 image: "/static/img/money-pocket/screens.jpg"
 ---
 
-<!-- REVIEW before publishing: the reason for building it (paragraph 2 of the Overview) and the "How I built it with Claude Code" section are my best guesses from the repo. Please check them, then delete this comment. -->
-
 ![Money Pocket's main list, spending chart and add transaction screens](/static/img/money-pocket/screens.jpg)
 _The main list, the spending chart, and the "Add transaction" sheet. Screenshots use made-up sample data._
 

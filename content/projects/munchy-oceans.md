@@ -6,8 +6,6 @@ summary: "A low-poly 2.5D eat-and-grow fish game that runs in the browser, with 
 image: "/static/img/munchy-oceans/coral-reef.jpg"
 ---
 
-<!-- REVIEW before publishing: the "How I built it with Claude Code" section is written from the repo, not from your own notes. Please check it matches how you actually worked, then delete this comment. -->
-
 ![Munchy Oceans gameplay on the coral reef map](/static/img/munchy-oceans/coral-reef.jpg)
 _Level 1, "First Bites", on the coral reef map. You start as the little angelfish near the top right._
 

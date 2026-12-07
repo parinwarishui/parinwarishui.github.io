@@ -1,182 +1,198 @@
 """
-app.py — Main Flask application
-Reads markdown files from content/ and serves them as pages.
-Run with: python app.py  (local dev)
-Build with: python freeze.py  (generates static site for deployment)
+app.py: the Flask app behind the site.
+
+It reads Markdown files from content/ and turns them into pages.
+
+    python app.py      -> run the site locally at http://127.0.0.1:8001
+    python freeze.py   -> build the static site into build/ (what gets deployed)
 """
 
-import os
 import json
-from flask import Flask, render_template, abort
-import frontmatter   # reads the --- metadata block at top of .md files
-import markdown      # converts markdown text → HTML
+import os
+
+import frontmatter  # reads the --- metadata block at the top of a .md file
+import markdown  # turns Markdown text into HTML
+from flask import Flask, abort, render_template
 
 app = Flask(__name__)
 
-# Content directories
-POSTS_DIR    = "content/posts"
+
+# ---------------------------------------------------------------------------
+# 1. Settings you might want to change
+# ---------------------------------------------------------------------------
+
+# Where the Markdown files live
+POSTS_DIR = "content/posts"
 PROJECTS_DIR = "content/projects"
 
-# Site config
+# Your details, shown in the sidebar, home page and contact links
 SITE = {
-    "name":      "Parinwaris (Hui) Pangprasertgul",
-    "title":     "Computer Science & Design · SUTD",
-    "bio":       "Passionate in backend engineering, data systems, data science and smart cities.",
-    "email":     "parinwaris.pangprasertgul@gmail.com",
-    "github":    "https://github.com/parinwarishui",
-    "linkedin":  "https://linkedin.com/in/parinwaris-pangprasertgul",
-    "photo":     "/static/img/parinwaris.jpg",
+    "name": "Parinwaris (Hui) Pangprasertgul",
+    "title": "Computer Science & Design · SUTD",
+    "bio": "Passionate in backend engineering, data systems, data science and smart cities.",
+    "email": "parinwaris.pangprasertgul@gmail.com",
+    "github": "https://github.com/parinwarishui",
+    "linkedin": "https://linkedin.com/in/parinwaris-pangprasertgul",
+    "photo": "/static/img/parinwaris.jpg",
 }
 
-# Markdown render
+# The links in the top nav bar: (label, url)
+NAV_LINKS = [
+    ("Home", "/"),
+    ("Projects", "/projects/"),
+    ("Blog", "/blog/"),
+    ("CV", "/cv/"),
+    ("Search", "/search/"),
+]
+
+# The arts site is still in development, so its nav tab is hidden for now.
+# When it is ready, set SHOW_ARTS_TAB = True and rebuild. That's all.
+SHOW_ARTS_TAB = False
+ARTS_SITE_URL = "https://parinwarishui.github.io/arts-site/"
+
+
+@app.context_processor
+def shared_template_values():
+    """Make these values available in every template automatically."""
+    return {
+        "site": SITE,
+        "nav_links": NAV_LINKS,
+        "show_arts_tab": SHOW_ARTS_TAB,
+        "arts_site_url": ARTS_SITE_URL,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 2. Reading the Markdown content
+# ---------------------------------------------------------------------------
+
 def render_md(text):
-    """Convert a markdown string to safe HTML.
-    Extensions used:
-      fenced_code  — ``` code blocks with optional language label
-      tables       — | col | col | table syntax
-      attr_list    — {.class} attribute shorthand on elements
-      nl2br        — single newlines become <br> tags
+    """Turn Markdown text into HTML.
+
+    Extensions:
+      fenced_code  ``` code blocks
+      tables       | col | col | tables
+      attr_list    {.class} on elements
+      nl2br        a single line break becomes <br>
     """
-    return markdown.markdown(text, extensions=[
-        "fenced_code",
-        "tables",
-        "attr_list",
-        "nl2br",
-    ])
+    return markdown.markdown(
+        text, extensions=["fenced_code", "tables", "attr_list", "nl2br"]
+    )
 
 
-# Content loader
 def load_content(directory):
-    """
-    Load every .md file in `directory` (skipping _templates).
-    Returns list of dicts, sorted newest-first by date.
+    """Read every .md file in a folder and return them newest-first.
 
-    Each dict has:
-      slug     — filename without .md  (used in the URL)
-      title    — from frontmatter
-      date     — from frontmatter (string)
-      tags     — list of strings from frontmatter
-      summary  — short description from frontmatter
-      image    — optional hero image path from frontmatter
-      content  — HTML string rendered from the markdown body
+    Files starting with "_" are skipped. Each item is a dict with:
+    slug (filename without .md, used in the URL), title, date, tags,
+    summary, image, and content (the body as HTML).
     """
     if not os.path.isdir(directory):
         return []
 
     items = []
-
     for filename in os.listdir(directory):
-        # Skip non-markdown and private template files
         if not filename.endswith(".md") or filename.startswith("_"):
             continue
 
-        filepath = os.path.join(directory, filename)
-        post = frontmatter.load(filepath)       # parses --- block + body
-        slug = filename.replace(".md", "")
-
+        post = frontmatter.load(os.path.join(directory, filename))
         items.append({
-            "slug":    slug,
-            "title":   post.get("title",   "Untitled"),
-            "date":    str(post.get("date", "")),
-            "tags":    post.get("tags",    []),
+            "slug": filename[:-len(".md")],
+            "title": post.get("title", "Untitled"),
+            "date": str(post.get("date", "")),
+            "tags": post.get("tags", []),
             "summary": post.get("summary", ""),
-            "image":   post.get("image",   None),
+            "image": post.get("image", None),
             "content": render_md(post.content),
         })
 
-    # Newest date first
-    items.sort(key=lambda x: x["date"], reverse=True)
+    items.sort(key=lambda item: item["date"], reverse=True)
     return items
 
 
-# Routes
+def find_by_slug(directory, slug):
+    """Return the one item in `directory` whose slug matches, or show a 404."""
+    for item in load_content(directory):
+        if item["slug"] == slug:
+            return item
+    abort(404)
+
+
+# ---------------------------------------------------------------------------
+# 3. Pages (each function below is one URL on the site)
+# ---------------------------------------------------------------------------
+
 @app.route("/")
 def home():
-    recent_projects = load_content(PROJECTS_DIR)[:5]
-    recent_posts = load_content(POSTS_DIR)[:5]
     return render_template(
         "home.html",
-        site=SITE,
         page="home",
-        recent_projects=recent_projects,
-        recent_posts=recent_posts,
+        recent_projects=load_content(PROJECTS_DIR)[:5],
+        recent_posts=load_content(POSTS_DIR)[:5],
     )
 
 
 @app.route("/projects/")
 def projects():
-    all_projects = load_content(PROJECTS_DIR)
-    return render_template("projects.html", site=SITE, projects=all_projects, page="projects")
+    return render_template(
+        "projects.html", page="projects", projects=load_content(PROJECTS_DIR)
+    )
 
 
 @app.route("/projects/<slug>/")
 def project(slug):
-    for p in load_content(PROJECTS_DIR):
-        if p["slug"] == slug:
-            return render_template("project.html", site=SITE, project=p, page="projects")
-    abort(404)
+    return render_template(
+        "project.html", page="projects", project=find_by_slug(PROJECTS_DIR, slug)
+    )
 
 
 @app.route("/blog/")
 def blog():
-    all_posts = load_content(POSTS_DIR)
-    return render_template("blog.html", site=SITE, posts=all_posts, page="blog")
+    return render_template("blog.html", page="blog", posts=load_content(POSTS_DIR))
 
 
 @app.route("/blog/<slug>/")
 def post(slug):
-    for p in load_content(POSTS_DIR):
-        if p["slug"] == slug:
-            return render_template("post.html", site=SITE, post=p, page="blog")
-    abort(404)
+    return render_template(
+        "post.html", page="blog", post=find_by_slug(POSTS_DIR, slug)
+    )
 
 
 @app.route("/cv/")
 def cv():
-    return render_template("cv.html", site=SITE, page="cv")
+    return render_template("cv.html", page="cv")
 
 
 @app.route("/search/")
 def search():
-    """
-    Build a JSON index of all posts + projects and pass it to the template.
-    The search page uses vanilla JS to filter that index — no backend needed,
-    which means it works after Frozen-Flask turns everything into static HTML.
-    """
-    posts    = load_content(POSTS_DIR)
-    projects = load_content(PROJECTS_DIR)
+    """Search page.
 
+    GitHub Pages has no server, so we put a small JSON list of every post
+    and project into the page, and JavaScript in search.html filters it.
+    """
     index = []
-    for p in posts:
-        index.append({
-            "title":   p["title"],
-            "summary": p["summary"],
-            "tags":    p["tags"],
-            "date":    p["date"],
-            "url":     f"/blog/{p['slug']}/",
-            "type":    "post",
-        })
-    for p in projects:
-        index.append({
-            "title":   p["title"],
-            "summary": p["summary"],
-            "tags":    p["tags"],
-            "date":    p["date"],
-            "url":     f"/projects/{p['slug']}/",
-            "type":    "project",
-        })
+    for kind, directory, url_prefix in [
+        ("post", POSTS_DIR, "/blog/"),
+        ("project", PROJECTS_DIR, "/projects/"),
+    ]:
+        for item in load_content(directory):
+            index.append({
+                "title": item["title"],
+                "summary": item["summary"],
+                "tags": item["tags"],
+                "date": item["date"],
+                "url": f"{url_prefix}{item['slug']}/",
+                "type": kind,
+            })
 
-    return render_template(
-        "search.html",
-        site=SITE,
-        page="search",
-        search_index=json.dumps(index),   # serialised for inline JS
-    )
+    return render_template("search.html", page="search", search_index=json.dumps(index))
 
 
-# dev server
+# ---------------------------------------------------------------------------
+# 4. Local dev server (only runs with `python app.py`)
+# ---------------------------------------------------------------------------
+
 if __name__ == "__main__":
-    import os
     port = int(os.environ.get("PORT", 8001))
     print(f"Main site running at http://127.0.0.1:{port}")
     app.run(debug=True, port=port)

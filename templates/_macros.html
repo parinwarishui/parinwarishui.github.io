@@ -1,0 +1,64 @@
+{#
+  _macros.html: small reusable pieces of HTML.
+  Use in a template with:  {% from "_macros.html" import gallery %}
+#}
+
+{# A horizontal, scrollable row of cards (used on the home page).
+   title:      heading text, e.g. "Project gallery"
+   items:      list from load_content()
+   url_prefix: "/projects/" or "/blog/"
+   empty_text: shown when there are no items #}
+{% macro gallery(title, items, url_prefix, empty_text) %}
+<section class="bg-box border border-boxBorder rounded-xl p-5">
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="text-lg font-semibold text-heading">{{ title }}</h3>
+    <a
+      href="{{ url_prefix }}"
+      class="text-xs text-accent hover:text-heading transition-colors"
+    >
+      See more →
+    </a>
+  </div>
+
+  {% if items %}
+  <div class="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory">
+    {% for item in items %}
+    <a
+      href="{{ url_prefix }}{{ item.slug }}/"
+      class="group flex-none w-[85%] sm:w-[70%] md:w-[calc(33.333%-0.67rem)] max-w-[320px] rounded-xl border border-boxBorder hover:border-accent transition-colors overflow-hidden snap-start"
+    >
+      {% if item.image %}
+      <div class="aspect-[16/9] overflow-hidden bg-background">
+        <img
+          src="{{ item.image }}"
+          alt="{{ item.title }}"
+          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+      </div>
+      {% endif %}
+      <div class="p-3">
+        <p
+          class="text-heading font-medium group-hover:text-accent transition-colors"
+        >
+          {{ item.title }}
+        </p>
+        <p class="text-textMuted text-sm mt-1 line-clamp-2">
+          {{ item.summary }}
+        </p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-textMuted text-sm">{{ empty_text }}</p>
+  {% endif %}
+</section>
+{% endmacro %}
+
+
+{# A row of tag pills #}
+{% macro tag_list(tags) %}
+{% for tag in tags %}
+<span class="tag">{{ tag }}</span>
+{% endfor %}
+{% endmacro %}

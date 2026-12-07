@@ -8,13 +8,28 @@ Personal portfolio and blog — built with Flask and Frozen-Flask, deployed to G
 
 ---
 
+## Quick reference
+
+| I want to...                  | Do this                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| Add a blog post               | Copy `content/_templates/post_template.md` into `content/posts/`, edit it |
+| Add a project writeup         | Copy `content/_templates/project_template.md` into `content/projects/`  |
+| Preview the site locally      | `python app.py`, then open http://127.0.0.1:8001                         |
+| Test the static build         | `python freeze.py` (writes to `build/`)                                  |
+| Publish                       | Commit and push to `main`. GitHub Actions rebuilds and deploys (~1 min)  |
+| Change my name, bio or links  | Edit `SITE` at the top of `app.py`                                       |
+| Change the nav links          | Edit `NAV_LINKS` at the top of `app.py`                                  |
+| Turn the Arts tab back on     | Set `SHOW_ARTS_TAB = True` in `app.py` (see [Arts site](#arts-site-in-development)) |
+
+---
+
 ## Architecture
 
 ```
 parinwarishui.github.io/
 │
-├── app.py                  # Flask app — SITE config, routes, content loader, Markdown renderer
-├── freeze.py               # Frozen-Flask config — generates static /build output
+├── app.py                  # Flask app: settings (SITE, NAV_LINKS, Arts toggle), content loader, routes
+├── freeze.py               # Builds the static site into build/
 ├── requirements.txt
 │
 ├── content/
@@ -24,7 +39,8 @@ parinwarishui.github.io/
 │   └── _templates/         # Copy-paste starters: post_template.md, project_template.md
 │
 ├── templates/              # Jinja2 HTML templates (all extend base.html)
-│   ├── base.html           # Shell: <head>, Tailwind theme, nav bar, profile sidebar
+│   ├── base.html           # Shell: <head>, Tailwind theme, nav bar, profile sidebar, theme switcher
+│   ├── _macros.html        # Reusable pieces: home-page gallery row, tag pills
 │   ├── home.html           # /             — intro, contact cards, latest 5 projects + posts
 │   ├── projects.html       # /projects/    — list of all projects
 │   ├── project.html        # /projects/<slug>/ — single project page
@@ -46,7 +62,9 @@ parinwarishui.github.io/
 
 There is no separate CSS file: styling uses Tailwind via the Play CDN (`cdn.tailwindcss.com`), configured inline in `base.html`. Colours are CSS variables in the `:root` block of `base.html` ("central color control hub"), mapped to Tailwind names like `bg-box`, `text-accent` and `text-heading`. Code blocks are highlighted in the browser by highlight.js (also from a CDN).
 
-Site-wide details (name, bio, email, social links, profile photo) live in the `SITE` dict at the top of `app.py` and are passed to every template.
+Site-wide details (name, bio, email, social links, profile photo) live in the `SITE` dict at the top of `app.py`. The nav links live in `NAV_LINKS` right below it. A small `context_processor` in `app.py` makes `site`, `nav_links` and the Arts settings available in every template, so routes don't have to pass them each time. The contact cards on the home page also read from `SITE`, so changing your email or links there updates the whole site.
+
+There are three colour themes (Blue & Yellow, Green & Red, Dark), picked with the swatches in the bottom-right corner and remembered in the browser.
 
 ---
 
@@ -68,7 +86,7 @@ Site-wide details (name, bio, email, social links, profile photo) live in the `S
 
 ## Pages
 
-Every page extends `base.html`, which provides the fixed top nav (Home, Projects, Blog, CV, Search) and the profile sidebar. Each route passes a `page` value that highlights the active nav link. On mobile, the sidebar appears only on the home page.
+Every page extends `base.html`, which provides the fixed top nav (Home, Projects, Blog, CV, Search, taken from `NAV_LINKS` in `app.py`) and the profile sidebar. Each route passes a `page` value that highlights the active nav link. On mobile, the sidebar appears only on the home page.
 
 | URL                 | Route in `app.py` | Template        | What it does                                                                                       |
 | ------------------- | ----------------- | --------------- | -------------------------------------------------------------------------------------------------- |
@@ -80,7 +98,7 @@ Every page extends `base.html`, which provides the fixed top nav (Home, Projects
 | `/cv/`              | `cv()`            | `cv.html`       | Static CV. Edit the HTML in the template directly; it is not built from Markdown                  |
 | `/search/`          | `search()`        | `search.html`   | Search and tag filter over all posts and projects, run entirely in the browser (see below)         |
 
-The detail routes call `load_content()` and look for a matching slug, returning 404 if there is none. Content is re-read from disk on every request, so in the dev server new or edited Markdown files show up on refresh.
+The detail routes call `find_by_slug()`, which loads the folder and returns the matching item, or a 404 if there is none. Content is re-read from disk on every request, so in the dev server new or edited Markdown files show up on refresh.
 
 ### How search works without a backend
 
@@ -171,7 +189,7 @@ python app.py
 python freeze.py
 ```
 
-The dev server runs at `http://localhost:5000`. You don't need to freeze locally unless you want to test the exact static output.
+The dev server runs at `http://127.0.0.1:8001` (set a different port with `PORT=5000 python app.py`). You don't need to freeze locally unless you want to test the exact static output.
 
 ---
 
@@ -250,6 +268,23 @@ jobs:
 ### Required GitHub settings
 
 In **Settings → Pages → Build and deployment**, source must be set to **GitHub Actions** (not "Deploy from a branch"). Without this, the deploy step will fail with "Deployment failed, try again later."
+
+---
+
+## Arts site (in development)
+
+The arts gallery is a separate project in its own repository (`arts-site`), published at `https://parinwarishui.github.io/arts-site/`. It is **still in development**, so it is currently **not linked from this site**: the "Arts" nav tab is turned off.
+
+Turning it back on is one line in `app.py`:
+
+```python
+SHOW_ARTS_TAB = True
+ARTS_SITE_URL = "https://parinwarishui.github.io/arts-site/"
+```
+
+Then push to `main`. The tab opens the arts site in a new browser tab. Hiding the tab does not take the arts site offline; it is deployed separately from its own repository.
+
+The `arts-site/` line in `.gitignore` stops a local copy of that repo from being committed here by accident.
 
 ---
 
